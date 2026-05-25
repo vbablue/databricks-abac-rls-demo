@@ -121,7 +121,7 @@ The pattern works because *shape* is the smallest dimension. Policy investment i
 
 ## Caveats
 
-- **Governed tags are a Unity Catalog ABAC preview feature.** The `CREATE TAG … SET VALUES` syntax with allowed-values constraints needs the preview enrolled. The same pattern works on plain tags (drop the `SET VALUES`) — you just lose the value-validation safety net.
+
 - **Performance.** The UDF runs once per row and joins two small tables (the user's groups). For very high-frequency point lookups, materialize the user's effective rule set into a session-scoped temp view.
 - **Demo membership table is scaffolding.** In production, `is_account_group_member()` replaces it. Don't ship the `user_group_membership` table.
 
