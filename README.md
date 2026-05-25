@@ -35,10 +35,18 @@ See [`how_abac_works.md`](how_abac_works.md) for the architectural explainer wit
 
 1. **Import** all seven files into a single workspace folder
 2. **Edit `_config.py`** — set `CATALOG` and `SCHEMA` to where you want the demo to live
+
+   ```python
+   CATALOG = "main"        # <-- change to your catalog
+   SCHEMA  = "abac_demo"   # <-- change to your schema
+   ```
+
+   The defaults assume your workspace has a writeable `main` catalog. If it doesn't (some enterprise tenants restrict it), change `CATALOG` to one you can create a schema under. You need `CREATE SCHEMA` on the catalog and the ABAC preview enabled.
+
 3. **Run notebooks in order** — `00`, `01`, `02`, `03`, `04`
 4. **Watch `04_run_tests.sql`** walk through 13 scenarios with expected row counts in the markdown right above each query
 
-Every notebook starts with `%run ./_config` — no per-notebook edits needed.
+Every notebook starts with `%run ./_config` — no per-notebook edits needed. Re-pointing the demo at a different catalog/schema is a one-file change.
 
 ---
 
