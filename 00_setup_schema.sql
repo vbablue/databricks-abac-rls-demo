@@ -43,26 +43,24 @@ USE SCHEMA  ${c.schema};
 -- MAGIC - Applied to columns to tell the row-filter UDF what logical attribute the column represents.
 -- MAGIC - Allowed values are the attribute names the row-filter UDF understands (e.g. `src_sys_cd`, `plant_key`, `region`, `order_key`).
 -- MAGIC
--- MAGIC > Governed tags require Unity Catalog ABAC preview enrollment. If your workspace doesn't have governed tags yet, the `CREATE TAG` and `ALTER TAG` statements will fail — the underlying ABAC policies still work with plain (non-governed) tags. You'll just lose the value-validation safety net.
+-- MAGIC > **Governed tags are account-level resources.** Requires Unity Catalog ABAC enrollment + account-level `CREATE` privilege. If the `CREATE GOVERNED TAG` statements fail with permission errors, ask an account admin to run them once — they only need to exist account-wide, not per schema. If a tag already exists (e.g. because a different demo created it), the `ALREADY_EXISTS` error is safe to ignore.
 
 -- COMMAND ----------
 
-CREATE TAG IF NOT EXISTS ${c.catalog}.${c.schema}.rls_tag
-  COMMENT 'Table-level tag identifying which row-filter shape applies to this table.';
-
-ALTER TAG ${c.catalog}.${c.schema}.rls_tag
-  SET VALUES (
+-- Governed tags live at the account level (no catalog/schema qualifier).
+-- Run once per account; safe to ignore ALREADY_EXISTS on re-run.
+CREATE GOVERNED TAG rls_tag
+  DESCRIPTION 'Table-level: which row-filter shape this table follows'
+  VALUES (
     'product_plant_filter',  -- shape: src_sys_cd + plant_key + region
-    'sales_order_filter'       -- shape: src_sys_cd + order_key
+    'sales_order_filter'     -- shape: src_sys_cd + order_key
   );
 
 -- COMMAND ----------
 
-CREATE TAG IF NOT EXISTS ${c.catalog}.${c.schema}.rls_attr
-  COMMENT 'Column-level tag mapping a column to a logical RLS attribute name the row-filter UDF understands.';
-
-ALTER TAG ${c.catalog}.${c.schema}.rls_attr
-  SET VALUES (
+CREATE GOVERNED TAG rls_attr
+  DESCRIPTION 'Column-level: logical attribute name the row-filter UDF understands'
+  VALUES (
     'src_sys_cd',
     'plant_key',
     'region',
@@ -77,10 +75,3 @@ ALTER TAG ${c.catalog}.${c.schema}.rls_attr
 -- COMMAND ----------
 
 SHOW SCHEMAS IN ${c.catalog} LIKE '${c.schema}';
-
--- COMMAND ----------
-
--- Expected: 2 tags created, with the allowed values above
-SELECT tag_name FROM ${c.catalog}.information_schema.schema_tags
-WHERE schema_name = '${c.schema}'
-ORDER BY tag_name;

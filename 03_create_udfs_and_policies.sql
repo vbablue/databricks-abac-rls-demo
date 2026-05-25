@@ -139,9 +139,13 @@ RETURN (
 
 -- COMMAND ----------
 
+-- Official CREATE POLICY clause order:
+--   ON SCHEMA → COMMENT → ROW FILTER fn → TO principal → FOR TABLES
+--   → WHEN → MATCH COLUMNS → USING COLUMNS
 CREATE OR REPLACE POLICY rls_policy_product_plant
 ON SCHEMA ${c.catalog}.${c.schema}
 COMMENT 'product_plant shape — RLS for tables with (src_sys_cd, plant_key, region)'
+ROW FILTER ${c.catalog}.${c.schema}.rf_product_plant
 TO `account users`
 FOR TABLES
 WHEN has_tag_value('rls_tag', 'product_plant_filter')
@@ -149,20 +153,21 @@ MATCH COLUMNS
   has_tag_value('rls_attr', 'src_sys_cd') AS src_sys_cd,
   has_tag_value('rls_attr', 'plant_key')  AS plant_key,
   has_tag_value('rls_attr', 'region')     AS region
-ROW FILTER ${c.catalog}.${c.schema}.rf_product_plant USING COLUMNS (src_sys_cd, plant_key, region);
+USING COLUMNS (src_sys_cd, plant_key, region);
 
 -- COMMAND ----------
 
 CREATE OR REPLACE POLICY rls_policy_sales_order
 ON SCHEMA ${c.catalog}.${c.schema}
 COMMENT 'sales_order shape — RLS for tables with (src_sys_cd, order_key)'
+ROW FILTER ${c.catalog}.${c.schema}.rf_sales_order
 TO `account users`
 FOR TABLES
 WHEN has_tag_value('rls_tag', 'sales_order_filter')
 MATCH COLUMNS
   has_tag_value('rls_attr', 'src_sys_cd') AS src_sys_cd,
   has_tag_value('rls_attr', 'order_key')  AS order_key
-ROW FILTER ${c.catalog}.${c.schema}.rf_sales_order USING COLUMNS (src_sys_cd, order_key);
+USING COLUMNS (src_sys_cd, order_key);
 
 -- COMMAND ----------
 
